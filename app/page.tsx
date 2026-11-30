@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Package, Clock, Eye, CheckCircle, XCircle, Archive } from 'lucide-react';
+import { Package, Clock, Eye, CheckCircle, XCircle, Archive, Plus, List } from 'lucide-react';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { ErrorMessage } from '@/components/ErrorMessage';
+import { StatCard } from '@/components/StatCard';
 
 interface Statistics {
   total: number;
@@ -45,7 +46,7 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-96">
+      <div className="flex justify-center items-center min-h-[calc(100vh-200px)]">
         <LoadingSpinner size={48} />
       </div>
     );
@@ -61,114 +62,134 @@ export default function Dashboard() {
 
   const statCards = [
     {
-      name: 'Total Requests',
+      title: 'Total Requests',
       value: stats.total,
       icon: Package,
-      color: 'text-indigo-600 bg-indigo-100',
-      link: '/requests',
+      iconColor: 'text-indigo-600',
+      iconBgColor: 'bg-indigo-50',
+      href: '/requests',
     },
     {
-      name: 'Open',
+      title: 'Open',
       value: stats.open,
       icon: Clock,
-      color: 'text-blue-600 bg-blue-100',
-      link: '/requests?status=OPEN',
+      iconColor: 'text-blue-600',
+      iconBgColor: 'bg-blue-50',
+      href: '/requests?status=OPEN',
     },
     {
-      name: 'In Review',
+      title: 'In Review',
       value: stats.inReview,
       icon: Eye,
-      color: 'text-yellow-600 bg-yellow-100',
-      link: '/requests?status=IN_REVIEW',
+      iconColor: 'text-yellow-600',
+      iconBgColor: 'bg-yellow-50',
+      href: '/requests?status=IN_REVIEW',
     },
     {
-      name: 'Approved',
+      title: 'Approved',
       value: stats.approved,
       icon: CheckCircle,
-      color: 'text-green-600 bg-green-100',
-      link: '/requests?status=APPROVED',
+      iconColor: 'text-green-600',
+      iconBgColor: 'bg-green-50',
+      href: '/requests?status=APPROVED',
     },
     {
-      name: 'Completed',
+      title: 'Completed',
       value: stats.completed,
       icon: Archive,
-      color: 'text-gray-600 bg-gray-100',
-      link: '/requests?status=COMPLETED',
+      iconColor: 'text-gray-600',
+      iconBgColor: 'bg-gray-50',
+      href: '/requests?status=COMPLETED',
     },
     {
-      name: 'Rejected',
+      title: 'Rejected',
       value: stats.rejected,
       icon: XCircle,
-      color: 'text-red-600 bg-red-100',
-      link: '/requests?status=REJECTED',
+      iconColor: 'text-red-600',
+      iconBgColor: 'bg-red-50',
+      href: '/requests?status=REJECTED',
     },
   ];
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-        <p className="mt-2 text-sm text-gray-600">
-          Overview of all return and replacement requests
-        </p>
+    <div className="space-y-8">
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {statCards.map((stat) => (
+          <StatCard
+            key={stat.title}
+            title={stat.title}
+            value={stat.value}
+            icon={stat.icon}
+            iconColor={stat.iconColor}
+            iconBgColor={stat.iconBgColor}
+            href={stat.href}
+          />
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {statCards.map((stat) => {
-          const Icon = stat.icon;
-          return (
+      {/* Quick Actions Section */}
+      <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+        <div className="px-6 py-5 border-b border-gray-200">
+          <h2 className="text-lg font-semibold text-gray-900">Quick Actions</h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Common tasks and shortcuts
+          </p>
+        </div>
+        <div className="p-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Link
-              key={stat.name}
-              href={stat.link}
-              className="bg-white overflow-hidden rounded-lg border border-gray-200 hover:border-indigo-300 hover:shadow-md transition-all"
+              href="/requests/new"
+              className="group flex items-start p-5 bg-gradient-to-br from-indigo-50 to-white border border-indigo-100 rounded-lg hover:border-indigo-300 hover:shadow-md transition-all duration-200"
             >
-              <div className="p-5">
-                <div className="flex items-center">
-                  <div className={`flex-shrink-0 rounded-md p-3 ${stat.color}`}>
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  <div className="ml-5 w-0 flex-1">
-                    <dl>
-                      <dt className="text-sm font-medium text-gray-500 truncate">
-                        {stat.name}
-                      </dt>
-                      <dd className="flex items-baseline">
-                        <div className="text-2xl font-semibold text-gray-900">
-                          {stat.value}
-                        </div>
-                      </dd>
-                    </dl>
-                  </div>
-                </div>
+              <div className="flex-shrink-0 p-3 bg-indigo-600 rounded-lg group-hover:bg-indigo-700 transition-colors">
+                <Plus className="h-6 w-6 text-white" />
+              </div>
+              <div className="ml-4">
+                <h3 className="text-base font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors">
+                  Create New Request
+                </h3>
+                <p className="mt-1 text-sm text-gray-600">
+                  Start a new return or replacement request
+                </p>
               </div>
             </Link>
-          );
-        })}
+            <Link
+              href="/requests"
+              className="group flex items-start p-5 bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-lg hover:border-gray-300 hover:shadow-md transition-all duration-200"
+            >
+              <div className="flex-shrink-0 p-3 bg-gray-600 rounded-lg group-hover:bg-gray-700 transition-colors">
+                <List className="h-6 w-6 text-white" />
+              </div>
+              <div className="ml-4">
+                <h3 className="text-base font-semibold text-gray-900 group-hover:text-gray-600 transition-colors">
+                  View All Requests
+                </h3>
+                <p className="mt-1 text-sm text-gray-600">
+                  Search, filter, and manage all requests
+                </p>
+              </div>
+            </Link>
+          </div>
+        </div>
       </div>
 
-      <div className="mt-8 bg-white rounded-lg border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Link
-            href="/requests/new"
-            className="flex items-center p-4 border border-gray-200 rounded-lg hover:border-indigo-300 hover:shadow-sm transition-all"
-          >
-            <Package className="h-8 w-8 text-indigo-600" />
-            <div className="ml-4">
-              <h3 className="text-sm font-medium text-gray-900">Create New Request</h3>
-              <p className="text-sm text-gray-500">Start a new return or replacement</p>
-            </div>
-          </Link>
-          <Link
-            href="/requests"
-            className="flex items-center p-4 border border-gray-200 rounded-lg hover:border-indigo-300 hover:shadow-sm transition-all"
-          >
-            <Eye className="h-8 w-8 text-indigo-600" />
-            <div className="ml-4">
-              <h3 className="text-sm font-medium text-gray-900">View All Requests</h3>
-              <p className="text-sm text-gray-500">Search and filter all requests</p>
-            </div>
-          </Link>
+      {/* Activity Overview Section (placeholder for future enhancement) */}
+      <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+        <div className="px-6 py-5 border-b border-gray-200">
+          <h2 className="text-lg font-semibold text-gray-900">Recent Activity</h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Latest updates and changes
+          </p>
+        </div>
+        <div className="p-6">
+          <div className="text-center py-12 text-gray-500">
+            <Package className="mx-auto h-12 w-12 text-gray-400" />
+            <p className="mt-2 text-sm">No recent activity to display</p>
+            <p className="mt-1 text-xs text-gray-400">
+              Activity tracking coming soon
+            </p>
+          </div>
         </div>
       </div>
     </div>
