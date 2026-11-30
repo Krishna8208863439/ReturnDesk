@@ -10,9 +10,8 @@ services:
     runtime: node
     plan: free
     branch: main
-    rootDir: returndesk
-    buildCommand: npm install && npx prisma generate && npx prisma migrate deploy && npm run build
-    startCommand: npm start
+    buildCommand: cd returndesk && npm install && npx prisma generate && npx prisma migrate deploy && npm run build
+    startCommand: cd returndesk && npm start
     healthCheckPath: /
     envVars:
       - key: NODE_ENV
