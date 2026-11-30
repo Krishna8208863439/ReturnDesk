@@ -263,6 +263,34 @@ npm test
 
 ## 🚀 Deployment
 
+### Quick Deploy (Recommended)
+
+**Deploy to Render (One Click):**
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Krishna8208863439/ReturnDesk)
+
+This will automatically:
+- ✅ Create a free PostgreSQL database
+- ✅ Deploy the Next.js application
+- ✅ Run database migrations
+- ✅ Set up environment variables
+- ✅ Provide a live URL
+
+### Manual Deployment to Render
+
+1. Go to [Render.com](https://render.com) and sign in with GitHub
+2. Click **"New +"** → **"Blueprint"**
+3. Connect to repository: **Krishna8208863439/ReturnDesk**
+4. Click **"Apply"**
+5. Wait 3-5 minutes for deployment to complete
+6. Your app will be live at: `https://returndesk.onrender.com`
+
+### Environment Variables (Auto-configured by Render)
+- `DATABASE_URL` - PostgreSQL connection string (from render.yaml)
+- `POSTGRES_URL` - PostgreSQL connection string (from render.yaml)
+- `NODE_ENV` - production
+- `PORT` - 10000
+
 ### Database Setup (Neon or Supabase)
 
 1. **Create a PostgreSQL database** on Neon or Supabase

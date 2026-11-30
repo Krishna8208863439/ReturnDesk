@@ -1,21 +1,19 @@
-services:
-  # PostgreSQL Database
-  - type: pserv
-    name: returndesk-db
-    plan: free
-    region: oregon
+databases:
+  - name: returndesk-db
     databaseName: returndesk
-    databaseUser: returndesk
+    user: returndesk
+    plan: free
 
-  # Next.js Web Service
+services:
   - type: web
     name: returndesk
     runtime: node
-    region: oregon
     plan: free
     branch: main
+    rootDir: returndesk
     buildCommand: npm install && npx prisma generate && npx prisma migrate deploy && npm run build
     startCommand: npm start
+    healthCheckPath: /
     envVars:
       - key: NODE_ENV
         value: production
@@ -27,3 +25,5 @@ services:
         fromDatabase:
           name: returndesk-db
           property: connectionString
+      - key: PORT
+        value: 10000
