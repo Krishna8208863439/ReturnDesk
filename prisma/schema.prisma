@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum RequestStatus {
+  OPEN
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum ReturnReason {
+  DEFECTIVE
+  WRONG_ITEM
+  NOT_AS_DESCRIBED
+  NO_LONGER_NEEDED
+  SIZE_ISSUE
+  DAMAGED_IN_SHIPPING
+  OTHER
+}
+
+enum Resolution {
+  REFUND
+  REPLACEMENT
+  STORE_CREDIT
+}
+
+model ReturnRequest {
+  id              String        @id @default(uuid()) @db.Uuid
+  reference       String        @unique
+  
+  // Customer information
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+  
+  // Order information
+  orderNumber     String
+  itemName        String
+  itemSku         String
+  quantity        Int
+  
+  // Request details
+  reason          ReturnReason
+  status          RequestStatus @default(OPEN)
+  resolution      Resolution?
+  refundAmount    Decimal?      @db.Decimal(10, 2)
+  
+  // Timestamps
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  deletedAt       DateTime?
+  
+  // Relations
+  notes           ReturnNote[]
+  
+  @@index([customerEmail])
+  @@index([customerName])
+  @@index([orderNumber])
+  @@index([reference])
+  @@index([status])
+  @@index([reason])
+  @@index([createdAt])
+  @@index([updatedAt])
+  @@index([deletedAt])
+  @@index([orderNumber, itemSku, status])
+}
+
+model ReturnNote {
+  id          String        @id @default(uuid()) @db.Uuid
+  requestId   String        @db.Uuid
+  content     String        @db.Text
+  authorName  String
+  createdAt   DateTime      @default(now())
+  
+  request     ReturnRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  
+  @@index([requestId])
+  @@index([createdAt])
+}

@@ -1,69 +1,176 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Package, Clock, Eye, CheckCircle, XCircle, Archive } from 'lucide-react';
+import { LoadingSpinner } from '@/components/LoadingSpinner';
+import { ErrorMessage } from '@/components/ErrorMessage';
+
+interface Statistics {
+  total: number;
+  open: number;
+  inReview: number;
+  approved: number;
+  completed: number;
+  rejected: number;
+}
+
+export default function Dashboard() {
+  const [stats, setStats] = useState<Statistics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchStatistics();
+  }, []);
+
+  const fetchStatistics = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await fetch('/api/stats');
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.error?.message || 'Failed to fetch statistics');
+      }
+
+      setStats(data.data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch statistics');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-96">
+        <LoadingSpinner size={48} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return <ErrorMessage message={error} />;
+  }
+
+  if (!stats) {
+    return <ErrorMessage message="No data available" />;
+  }
+
+  const statCards = [
+    {
+      name: 'Total Requests',
+      value: stats.total,
+      icon: Package,
+      color: 'text-indigo-600 bg-indigo-100',
+      link: '/requests',
+    },
+    {
+      name: 'Open',
+      value: stats.open,
+      icon: Clock,
+      color: 'text-blue-600 bg-blue-100',
+      link: '/requests?status=OPEN',
+    },
+    {
+      name: 'In Review',
+      value: stats.inReview,
+      icon: Eye,
+      color: 'text-yellow-600 bg-yellow-100',
+      link: '/requests?status=IN_REVIEW',
+    },
+    {
+      name: 'Approved',
+      value: stats.approved,
+      icon: CheckCircle,
+      color: 'text-green-600 bg-green-100',
+      link: '/requests?status=APPROVED',
+    },
+    {
+      name: 'Completed',
+      value: stats.completed,
+      icon: Archive,
+      color: 'text-gray-600 bg-gray-100',
+      link: '/requests?status=COMPLETED',
+    },
+    {
+      name: 'Rejected',
+      value: stats.rejected,
+      icon: XCircle,
+      color: 'text-red-600 bg-red-100',
+      link: '/requests?status=REJECTED',
+    },
+  ];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div>
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+        <p className="mt-2 text-sm text-gray-600">
+          Overview of all return and replacement requests
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {statCards.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <Link
+              key={stat.name}
+              href={stat.link}
+              className="bg-white overflow-hidden rounded-lg border border-gray-200 hover:border-indigo-300 hover:shadow-md transition-all"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+              <div className="p-5">
+                <div className="flex items-center">
+                  <div className={`flex-shrink-0 rounded-md p-3 ${stat.color}`}>
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <div className="ml-5 w-0 flex-1">
+                    <dl>
+                      <dt className="text-sm font-medium text-gray-500 truncate">
+                        {stat.name}
+                      </dt>
+                      <dd className="flex items-baseline">
+                        <div className="text-2xl font-semibold text-gray-900">
+                          {stat.value}
+                        </div>
+                      </dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+
+      <div className="mt-8 bg-white rounded-lg border border-gray-200 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Link
+            href="/requests/new"
+            className="flex items-center p-4 border border-gray-200 rounded-lg hover:border-indigo-300 hover:shadow-sm transition-all"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <Package className="h-8 w-8 text-indigo-600" />
+            <div className="ml-4">
+              <h3 className="text-sm font-medium text-gray-900">Create New Request</h3>
+              <p className="text-sm text-gray-500">Start a new return or replacement</p>
+            </div>
+          </Link>
+          <Link
+            href="/requests"
+            className="flex items-center p-4 border border-gray-200 rounded-lg hover:border-indigo-300 hover:shadow-sm transition-all"
           >
-            Documentation
-          </a>
+            <Eye className="h-8 w-8 text-indigo-600" />
+            <div className="ml-4">
+              <h3 className="text-sm font-medium text-gray-900">View All Requests</h3>
+              <p className="text-sm text-gray-500">Search and filter all requests</p>
+            </div>
+          </Link>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
