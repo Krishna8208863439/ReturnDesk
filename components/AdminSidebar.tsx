@@ -13,6 +13,7 @@ import {
   Plus,
   Menu,
   X,
+  LucideIcon,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -24,6 +25,28 @@ interface Statistics {
   completed: number;
   rejected: number;
 }
+
+type NavigationItem = {
+  name: string;
+  href: string;
+  icon: LucideIcon;
+  exact?: boolean;
+  count?: number;
+  statusColor?: string;
+  highlight?: boolean;
+  type?: never;
+  label?: never;
+} | {
+  type: 'divider';
+  label?: string;
+  name?: never;
+  href?: never;
+  icon?: never;
+  exact?: never;
+  count?: never;
+  statusColor?: never;
+  highlight?: never;
+};
 
 export function AdminSidebar() {
   const pathname = usePathname();
@@ -57,7 +80,7 @@ export function AdminSidebar() {
     return pathname.includes(`status=${status}`);
   };
 
-  const navigationItems = [
+  const navigationItems: NavigationItem[] = [
     {
       name: 'Dashboard',
       href: '/',

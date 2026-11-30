@@ -106,7 +106,7 @@ export class RequestService {
    * List requests with search, filtering, sorting, and pagination
    */
   async listRequests(params: ListRequestsInput) {
-    const { page, limit, search, status, reason, sortBy, sortOrder } = params;
+    const { page, limit, q: search, status, reason, sort: sortBy, order: sortOrder } = params;
     const skip = (page - 1) * limit;
 
     // Build where clause
