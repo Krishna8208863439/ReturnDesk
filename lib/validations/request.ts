@@ -3,6 +3,8 @@ import { z } from 'zod';
 export const requestStatusEnum = z.enum(['OPEN', 'IN_REVIEW', 'APPROVED', 'REJECTED', 'COMPLETED']);
 export const returnReasonEnum = z.enum(['DEFECTIVE', 'WRONG_ITEM', 'NOT_AS_DESCRIBED', 'NO_LONGER_NEEDED', 'SIZE_ISSUE', 'DAMAGED_IN_SHIPPING', 'OTHER']);
 export const resolutionEnum = z.enum(['REFUND', 'REPLACEMENT', 'STORE_CREDIT']);
+export const sortFieldEnum = z.enum(['createdAt', 'updatedAt', 'customerName', 'status']);
+export const sortOrderEnum = z.enum(['asc', 'desc']);
 
 export const createRequestSchema = z.object({
   customerName: z.string().min(1, 'Customer name is required').max(255),
@@ -26,11 +28,39 @@ export const updateRequestSchema = z.object({
   reason: returnReasonEnum.optional(),
 });
 
+// Transition schema with refund validation matching database constraints
 export const transitionRequestSchema = z.object({
   status: requestStatusEnum,
   resolution: resolutionEnum.optional(),
   refundAmount: z.number().positive('Refund amount must be greater than zero').optional(),
-});
+}).refine(
+  (data) => {
+    // If status is APPROVED, resolution is required
+    if (data.status === 'APPROVED' && !data.resolution) {
+      return false;
+    }
+    return true;
+  },
+  { message: 'Resolution is required when approving a request' }
+).refine(
+  (data) => {
+    // REFUND requires positive refundAmount
+    if (data.resolution === 'REFUND' && (!data.refundAmount || data.refundAmount <= 0)) {
+      return false;
+    }
+    return true;
+  },
+  { message: 'Refund amount must be greater than zero for refund resolution' }
+).refine(
+  (data) => {
+    // REPLACEMENT and STORE_CREDIT must not have refundAmount
+    if ((data.resolution === 'REPLACEMENT' || data.resolution === 'STORE_CREDIT') && data.refundAmount) {
+      return false;
+    }
+    return true;
+  },
+  { message: 'Refund amount must not be set for replacement or store credit resolution' }
+);
 
 export const addNoteSchema = z.object({
   content: z.string().min(1, 'Note content is required').max(5000),
@@ -38,13 +68,13 @@ export const addNoteSchema = z.object({
 });
 
 export const listRequestsSchema = z.object({
-  page: z.number().int().min(1).default(1),
-  limit: z.number().int().min(1).max(100).default(10),
-  search: z.string().optional(),
+  q: z.string().optional(),
   status: requestStatusEnum.optional(),
   reason: returnReasonEnum.optional(),
-  sortBy: z.enum(['createdAt', 'updatedAt', 'customerName', 'status']).default('createdAt'),
-  sortOrder: z.enum(['asc', 'desc']).default('desc'),
+  sort: sortFieldEnum.default('createdAt'),
+  order: sortOrderEnum.default('desc'),
+  page: z.number().int().min(1).default(1),
+  limit: z.number().int().min(1).max(100).default(10),
 });
 
 export type CreateRequestInput = z.infer<typeof createRequestSchema>;
