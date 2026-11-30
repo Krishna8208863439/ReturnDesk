@@ -17,7 +17,7 @@ const schema = z.object({
   orderNumber: z.string().min(1, 'Order number is required').max(100),
   itemName: z.string().min(1, 'Item name is required').max(255),
   itemSku: z.string().min(1, 'Item SKU is required').max(100),
-  quantity: z.coerce.number().int().min(1, 'Quantity must be at least 1'),
+  quantity: z.number().int().min(1, 'Quantity must be at least 1'),
   reason: z.enum(['DEFECTIVE', 'WRONG_ITEM', 'NOT_AS_DESCRIBED', 'NO_LONGER_NEEDED', 'SIZE_ISSUE', 'DAMAGED_IN_SHIPPING', 'OTHER']),
 });
 
@@ -217,7 +217,7 @@ export default function NewRequestPage() {
                   Quantity *
                 </label>
                 <input
-                  {...register('quantity')}
+                  {...register('quantity', { valueAsNumber: true })}
                   type="number"
                   min="1"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"

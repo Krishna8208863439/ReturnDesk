@@ -1,7 +1,7 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Edit2, Trash2, FileText, MessageSquare } from 'lucide-react';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -35,9 +35,10 @@ interface Request {
   notes: Note[];
 }
 
-export default function RequestDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function RequestDetailPage() {
   const router = useRouter();
+  const params = useParams();
+  const id = params.id as string;
   const [request, setRequest] = useState<Request | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,10 +48,13 @@ export default function RequestDetailPage({ params }: { params: Promise<{ id: st
   const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 
   useEffect(() => {
-    fetchRequest();
+    if (id) {
+      fetchRequest();
+    }
   }, [id]);
 
   const fetchRequest = async () => {
+    if (!id) return;
     try {
       setLoading(true);
       setError(null);
@@ -87,7 +91,7 @@ export default function RequestDetailPage({ params }: { params: Promise<{ id: st
     }
   };
 
-  if (loading) {
+  if (loading || !id) {
     return (
       <div className="flex justify-center items-center min-h-96">
         <LoadingSpinner size={48} />
