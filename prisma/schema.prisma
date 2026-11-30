@@ -73,7 +73,7 @@ model ReturnRequest {
   @@index([createdAt])
   @@index([updatedAt])
   @@index([deletedAt])
-  @@index([orderNumber, itemSku, status])
+  @@index([orderNumber, itemSku])
 }
 
 model ReturnNote {
@@ -83,8 +83,13 @@ model ReturnNote {
   authorName  String
   createdAt   DateTime      @default(now())
   
-  request     ReturnRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  request     ReturnRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
   
-  @@index([requestId])
-  @@index([createdAt])
+  @@index([requestId, createdAt])
+}
+
+model ReferenceSequence {
+  year        Int      @id
+  last        Int      @default(0)
+  updatedAt   DateTime @updatedAt @default(now())
 }
